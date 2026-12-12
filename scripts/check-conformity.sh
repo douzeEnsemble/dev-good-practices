@@ -45,7 +45,8 @@ for d in "$@"; do
   same_as "$d/.github/workflows/conventional_commits.yml" "$tpl/.github/workflows/conventional_commits.yml"; check "$n" "VER-04 conventional_commits.yml identique au modèle" $? ""
   same_as "$d/.commitlintrc.json" "$tpl/.commitlintrc.json"; check "$n" "VER-04 .commitlintrc.json identique au modèle" $? ""
   ! grep -rqE '@semantic-release/(git|changelog)' "$d/.releaserc.json" "$d/.github/workflows/release.yml" 2>/dev/null; check "$n" "VER-05 aucun commit de release sur main" $? ""
-  [ "$(grep -c 'package-ecosystem' "$d/.github/dependabot.yml" 2>/dev/null)" -eq "$(grep -c 'commit-message' "$d/.github/dependabot.yml" 2>/dev/null)" ] && grep -q 'commit-message' "$d/.github/dependabot.yml" 2>/dev/null; check "$n" "VER-06 dependabot : commit-message sur chaque entrée" $? "(une entrée package-ecosystem sans commit-message)"
+  dep="$d/.github/dependabot.yml"
+  [ "$(grep -c 'package-ecosystem' "$dep" 2>/dev/null)" -eq "$(grep -c 'multi-ecosystem-group: ' "$dep" 2>/dev/null)" ] && grep -q '^multi-ecosystem-groups:' "$dep" 2>/dev/null && grep -q 'commit-message' "$dep" 2>/dev/null; check "$n" "SEC-02/VER-06 dependabot : une PR, chaque entrée dans le groupe, commit-message sur le groupe" $? "(entrée sans multi-ecosystem-group ou groupe/commit-message absent)"
   tot=$(git -C "$d" log -100 --pretty=%s 2>/dev/null | wc -l)
   conv=$(git -C "$d" log -100 --pretty=%s 2>/dev/null | grep -Ec '^[a-z]+(\([^)]+\))?!?: ')
   echo "--  $n GIT-07 $conv/$tot commits conventionnels (information)"

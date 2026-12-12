@@ -108,6 +108,10 @@ for d in "$@"; do
     grep -rq 'navigateFallbackDenylist' "$d"/vite.config.* 2>/dev/null && echo "ok  $n PWA-03 navigateFallbackDenylist" || echo "--  $n PWA-03 pas de denylist (API sur une autre origine ?)"
     grep -rlq 'context\.setOffline' "$d/e2e" "$d/tests" 2>/dev/null; check "$n" "PWA-05 test e2e hors ligne" $? ""
   fi
+  # --- Identité de la famille (DES-01, A11Y-11) : si une interface a son DESIGN.md
+  if [ -f "$d/DESIGN.md" ]; then
+    grep -rq 'Apparence et accessibilité' "$d/src" "$d/js" "$d/scripts" "$d/index.html" 2>/dev/null && echo "ok  $n A11Y-11 bouton « Apparence et accessibilité »" || echo "--  $n A11Y-11 libellé « Apparence et accessibilité » introuvable"
+  fi
   # --- Accessibilité (A11Y-02) : si Playwright est utilisé
   if grep -q '"@playwright/test"' "$d/package.json" 2>/dev/null; then
     if declared 'A11Y-02'; then echo "--  $n A11Y-02 écart déclaré"

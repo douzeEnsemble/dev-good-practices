@@ -19,6 +19,10 @@
 - Les tests d'interface comparent la structure exacte (`outerHTML`, `getAttributeNames()`).
 - Un mutant équivalent se traite en simplifiant le code, pas en baissant le seuil.
 
+## Design (interface)
+- `DESIGN.md` : apparence de la famille, accent de l'application et exceptions déclarées (DES-01) ; `PRODUCT.md` : usagers et ton.
+- Thème et accessibilité : un seul bouton « Apparence et accessibilité » en haut à droite de chaque écran (A11Y-11).
+
 ## Versionnement
 - Commits au format conventionnel (`type(portée): sujet`) ; activer le hook : `git config core.hooksPath .githooks`.
 - La version se déduit des commits (semantic-release, `release.yml`) : ne jamais éditer un numéro de version ni un changelog à la main.

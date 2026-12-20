@@ -1,6 +1,6 @@
 # Guide qualité
 
-> Version **3.18** · 12 décembre 2026 · tiré de projets web (Worker + Durable Object, SPA/PWA, JS sans build, site statique), complété par les pratiques d'un backend PHP/Symfony.
+> Version **3.19** · 20 décembre 2026 · tiré de projets web (Worker + Durable Object, SPA/PWA, JS sans build, site statique), complété par les pratiques d'un backend PHP/Symfony.
 > Référence vivante : à faire évoluer ici, puis à rejouer sur les projets (voir [§ 9 Faire évoluer le guide](#9-faire-évoluer-le-guide)).
 
 Ce guide sert à deux choses :
@@ -295,6 +295,18 @@ S'applique aux interfaces d'une même **famille** de sites et d'applications, qu
 | DES-05 | **Monogramme en haut à gauche** de l'accueil, lien vers le site de la famille, avec un nom accessible. Raison : c'est ce qui relie les applications entre elles. Vérifier : un test contrôle le lien et son nom. |
 | DES-06 | **Surfaces plates au repos.** La carte est un fond teinté à l'accent, un contour de 1 px et un filet de 4 px en tête ; pas de bordure latérale de couleur. La profondeur (ombre) signale le survol ou le focus d'un élément cliquable. Raison : un seul geste graphique, reconnaissable, qui ne fait pas passer un texte pour un bouton. Vérifier : revue. |
 
+### 3.17 Cohérence client / serveur (`DATA-*`)
+
+S'applique à tout projet dont un client (navigateur, application) affiche ou envoie une donnée que le serveur détient : Worker + Durable Object, backend PHP avec interface. Aucun nouveau check requis : les contrôles tournent dans « Tests » et « Tests fonctionnels (Playwright) ».
+
+| ID | Règle |
+|---|---|
+| DATA-01 | **Une règle de calcul s'écrit une seule fois, côté serveur.** Un score, un verdict (réussi / raté), un total, un classement, un statut sont calculés par le serveur et **transportés** jusqu'au client, qui les affiche tels quels. Le client ne recalcule ni ne rejuge rien, même « pour afficher plus vite » : deux implémentations d'une même règle finissent par diverger. Raison : un client qui rejuge peut afficher un total qui contredit ses propres lignes. Vérifier : revue (aucune comparaison de réponses, aucun total recalculé dans `src/`) et un **test d'accord** : sur des données tirées au hasard (graine fixe), la valeur vue par le client, celle de l'administration et celle du classement sont identiques. |
+| DATA-02 | **Le serveur est garant de la donnée.** Ce qu'il a enregistré fait foi ; le client ne la déduit pas de ce qu'il a envoyé. Le serveur revalide tout ce qu'il reçoit (SEC-05) et renvoie la donnée telle qu'il l'a retenue. |
+| DATA-03 | **Le client contrôle ce qu'il a envoyé.** Après un envoi, il compare la donnée enregistrée (renvoyée par le serveur) à celle qu'il a envoyée. En cas de différence (rejet, troncature, donnée modifiée entre-temps, message perdu), il **prévient l'utilisateur** (région de statut, A11Y-08) et lui **permet de renvoyer** la donnée, sans lui faire ressaisir ce qu'il a déjà saisi. Raison : sans cela, l'utilisateur croit sa réponse enregistrée alors qu'elle ne l'est pas. Vérifier : un test qui fait diverger la réponse du serveur (donnée refusée ou différente) et contrôle l'avertissement et le bouton de renvoi. |
+
+---
+
 ---
 
 ## 4. Recette nouveau projet
@@ -501,3 +513,4 @@ Ce dépôt ne contient **aucun état par projet** : chaque projet suit son propr
 | 3.16 | 2026-11-18 | Mineure, relecture du guide après la mise en ligne d'un site statique : A11Y-06 (reflow éprouvé avec le texte agrandi, éléments qui passent à la ligne) et piège « reflow vert en local, rouge sur le runner » ; recette : ruleset après le premier push, 9 checks pour un site statique, source Pages « GitHub Actions » ; modèle `ci.yml` (étape de build du site statique) ; README (modèle CI-14) ; `check-conformity.sh` vérifie CI-14. Aucun nom de check modifié. |
 | 3.17 | 2026-11-18 | Mineure, tirée du placement des préférences d'un site statique : A11Y-11 (boutons Accessibilité et Thème à part, fixés en bas à droite, premiers dans l'ordre de tabulation, sans masquer le pied de page ni le focus). Aucun nom de check modifié. |
 | 3.18 | 2026-12-12 | Mineure, tirée de l'harmonisation d'une famille d'applications : identité commune (§ 3.16, DES-01…06) ; A11Y-11 révisée (un seul bouton « Apparence et accessibilité » en haut à droite, au lieu d'un groupe de boutons en bas à droite) ; un piège de reflow. SEC-02 et VER-06 précisées : une seule PR Dependabot par semaine (`multi-ecosystem-groups`, `commit-message` sur le groupe). Aucun nom de check ni ruleset modifié. |
+| 3.19 | 2026-12-20 | Mineure, tirée d'un score affiché qui contredisait ses propres lignes (calcul fait deux fois, client et serveur) : § 3.17, DATA-01 (un seul calcul, côté serveur), DATA-02 (le serveur est garant de la donnée), DATA-03 (le client contrôle la donnée enregistrée, prévient et permet de renvoyer). Aucun nom de check modifié. |
